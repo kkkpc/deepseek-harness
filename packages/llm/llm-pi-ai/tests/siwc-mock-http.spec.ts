@@ -17,12 +17,13 @@ describe('loopback mock plan adapter', () => {
       request.on('data', chunk => { requestBody += String(chunk) })
       request.on('end', () => {
         response.setHeader('content-type', 'text/event-stream')
+        response.write(': heartbeat\r\n\r\n')
         for (const event of [
           { type: 'response.output_text.delta', output_index: 0, content_index: 0, delta: 'hello' },
           { type: 'response.output_text.done', output_index: 0, content_index: 0, text: 'hello' },
           { type: 'response.completed' },
-        ]) response.write(`data: ${JSON.stringify(event)}\n\n`)
-        response.end()
+        ]) response.write(`data: ${JSON.stringify(event)}\r\n\r\n`)
+        response.end('data: [DONE]\r\n\r\n')
       })
     })
     await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
