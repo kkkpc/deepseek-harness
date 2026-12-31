@@ -6,7 +6,7 @@ on:
 permissions:
   contents: read
 jobs:
-  failure-policy:
+  mock-checks:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
@@ -16,5 +16,5 @@ jobs:
       - uses: actions/setup-node@v4
         with:
           node-version: '24.22.3'
-      - name: Test failure classification
-        run: node --test packages/llm/llm-pi-ai/tests/siwc-failure.test.mjs
+      - name: Test failure policy and mock stream projection
+        run: node --test packages/llm/llm-pi-ai/tests/siwc-failure.test.mjs packages/llm/llm-pi-ai/tests/siwc-stream.test.mjs
