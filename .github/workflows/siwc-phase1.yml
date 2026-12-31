@@ -35,3 +35,23 @@ jobs:
         run: pnpm install --frozen-lockfile
       - name: Test mock adapter through the Harness LLM service
         run: pnpm exec vitest run packages/llm/llm-pi-ai/tests/siwc-native.spec.ts
+  monitor:
+    name: CI monitor
+    if: always()
+    needs: [mock-checks, native-seam]
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    env:
+      MOCK_RESULT: ${{ needs.mock-checks.result }}
+      NATIVE_RESULT: ${{ needs.native-seam.result }}
+    steps:
+      - name: Report required checks
+        run: |
+          {
+            echo "## SIWC phase 1 CI monitor"
+            echo "- Mock checks: $MOCK_RESULT"
+            echo "- Native LLM seam: $NATIVE_RESULT"
+            echo "- This monitor does not run an automatic repair agent."
+            echo "- OAuth, live inference, model availability and full Harness build are not tested."
+          } >> "$GITHUB_STEP_SUMMARY"
+          test "$MOCK_RESULT" = success && test "$NATIVE_RESULT" = success
