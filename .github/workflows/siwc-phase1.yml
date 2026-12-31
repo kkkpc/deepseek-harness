@@ -17,7 +17,7 @@ jobs:
         with:
           node-version: '24.22.3'
       - name: Test failure policy and mock stream projection
-        run: node --test packages/llm/llm-pi-ai/tests/siwc-failure.test.mjs packages/llm/llm-pi-ai/tests/siwc-stream.test.mjs packages/llm/llm-pi-ai/tests/siwc-mock-catalog.test.mjs
+        run: node --test packages/llm/llm-pi-ai/tests/siwc-failure.test.mjs packages/llm/llm-pi-ai/tests/siwc-stream.test.mjs packages/llm/llm-pi-ai/tests/siwc-mock-catalog.test.mjs packages/llm/llm-pi-ai/tests/siwc-mock-request.test.mjs
   native-seam:
     runs-on: ubuntu-latest
     timeout-minutes: 45
