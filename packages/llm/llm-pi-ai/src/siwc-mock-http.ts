@@ -39,14 +39,21 @@ export class MockPlanHttpAdapter extends LlmAdapter {
       while (true) {
         const part = await reader.read()
         buffered += decoder.decode(part.value, { stream: !part.done })
+        buffered = buffered.replace(/\r\n/g, '\n')
         if (buffered.length > 1_000_000) throw new Error('mock stream frame too large')
         let position: number
         while ((position = buffered.indexOf('\n\n')) >= 0) {
           const frame = buffered.slice(0, position)
           buffered = buffered.slice(position + 2)
           const lines = frame.split('\n').filter(line => line.startsWith('data:'))
+          if (lines.length === 0) continue
           if (lines.length !== 1) throw new Error('invalid mock SSE frame')
-          const raw: unknown = JSON.parse(lines[0]!.slice(5).trim())
+          const payload = lines[0]!.slice(5).trim()
+          if (payload === '[DONE]') {
+            if (!completed) throw new Error('mock stream ended before completion')
+            continue
+          }
+          const raw: unknown = JSON.parse(payload)
           if (typeof raw !== 'object' || raw === null || !('type' in raw) || typeof raw.type !== 'string'
             || !['response.output_text.delta', 'response.output_text.done', 'response.output_item.added',
               'response.output_item.done', 'response.function_call_arguments.delta', 'response.completed'].includes(raw.type)) {
