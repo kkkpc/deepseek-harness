@@ -22,8 +22,12 @@ class MockPlanAdapter extends LlmAdapter {
     for (const chunk of chunks) {
       if (chunk.type === 'tool-call-delta') {
         yield { ...chunk, id: brandString<ToolCallId>(chunk.id) }
-      } else if (chunk.type === 'block-end' && chunk.block.type === 'tool-call') {
-        yield { ...chunk, block: { ...chunk.block, id: brandString<ToolCallId>(chunk.block.id) } }
+      } else if (chunk.type === 'block-end') {
+        if (chunk.block.type === 'tool-call') {
+          yield { ...chunk, block: { ...chunk.block, id: brandString<ToolCallId>(chunk.block.id) } }
+        } else {
+          yield { ...chunk, block: chunk.block }
+        }
       } else yield chunk
     }
   }
