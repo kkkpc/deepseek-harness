@@ -47,4 +47,35 @@ describe('loopback mock plan adapter', () => {
   it('rejects real provider endpoints', () => {
     expect(() => new MockPlanHttpAdapter('https://api.openai.com')).toThrow()
   })
+  it('projects streamed tool call ids and arguments through the LLM service', async () => {
+    const server = createServer((request, response) => {
+      request.resume()
+      request.on('end', () => {
+        response.setHeader('content-type', 'text/event-stream')
+        const item = { type: 'function_call', call_id: 'call_test', name: 'lookup', arguments: '' }
+        for (const event of [
+          { type: 'response.output_item.added', output_index: 0, item },
+          { type: 'response.function_call_arguments.delta', output_index: 0, delta: '{}' },
+          { type: 'response.output_item.done', output_index: 0, item: { ...item, arguments: '{}' } },
+          { type: 'response.completed' },
+        ]) response.write(`data: ${JSON.stringify(event)}\n\n`)
+        response.end()
+      })
+    })
+    await new Promise<void>(resolve => server.listen(0, '127.0.0.1', resolve))
+    try {
+      const address = server.address()
+      if (address === null || typeof address === 'string') throw new Error('missing address')
+      const ctx = new Context()
+      await ctx.plugin(LlmRuntime)
+      const release = ctx.llm.registerAdapter(['siwc-mock'], new MockPlanHttpAdapter(`http://127.0.0.1:${address.port}`))
+      const result = await assemble(ctx, { provider: 'siwc-mock', model: 'mock-model', messages: [] })
+      expect(result.message.content).toEqual([{ type: 'tool-call', id: 'call_test', name: 'lookup', arguments: '{}' }])
+      expect(result.finish).toEqual({ kind: 'tool-calls' })
+      release()
+    } finally {
+      await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
+    }
+  })
+
 })
