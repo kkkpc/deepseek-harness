@@ -2,8 +2,8 @@
 
 Baseline: upstream tag dsh-v0.3.0-rc.5, commit 42235f1263a2e7bd2e07617d27f498dcbb77a261.
 
-The branch contains a standalone failure-classification module and a mock Responses-event projection with synthetic tests. A test-only mock adapter exercises registration, model listing, and text assembly through the Harness LLM service. It is not an SIWC provider. External event validation, HTTP/SSE transport, OAuth, credential storage, model discovery, request conversion, complete streaming, and automated collaboration remain unimplemented.
+This branch contains a loopback-only mock adapter and synthetic tests for model discovery, text and tool request projection, and a subset of Responses stream events. The mock adapter can be registered with the DSH LLM service in tests. It cannot contact a real provider and is not a production SIWC provider.
 
-The first Actions run passed four failure-policy tests. Later runs exercise the projection and the test-only adapter; check Actions for actual results. These tests do not test a real account, build the Harness, or establish provider compatibility.
+External event validation, complete SSE and tool semantics, production transport, OAuth, credential storage, live model discovery, and automated collaboration remain unimplemented. Check GitHub Actions for the actual build and regression status.
 
-No account credentials, real OAuth authorization, live inference, or paid API fallback are used by these files.
+No real OAuth authorization, live inference, or account credentials are used.
