@@ -18,3 +18,20 @@ jobs:
           node-version: '24.22.3'
       - name: Test failure policy and mock stream projection
         run: node --test packages/llm/llm-pi-ai/tests/siwc-failure.test.mjs packages/llm/llm-pi-ai/tests/siwc-stream.test.mjs
+  native-seam:
+    runs-on: ubuntu-latest
+    timeout-minutes: 20
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version: '24.22.3'
+      - uses: pnpm/action-setup@v4
+        with:
+          version: 11.28.5
+      - name: Install workspace
+        run: pnpm install --frozen-lockfile
+      - name: Test mock adapter through the Harness LLM service
+        run: pnpm exec vitest run packages/llm/llm-pi-ai/tests/siwc-native.spec.ts
