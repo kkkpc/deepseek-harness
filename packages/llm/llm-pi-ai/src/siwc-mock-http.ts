@@ -25,7 +25,7 @@ export class MockPlanHttpAdapter extends LlmAdapter {
 
   override async * stream(options: GenerateOptions): AsyncIterable<StreamChunk> {
     const response = await fetch(new URL('/v1/responses', this.origin), {
-      method: 'POST', redirect: 'error', signal: options.signal,
+      method: 'POST', redirect: 'error', ...(options.signal === undefined ? {} : { signal: options.signal }),
       headers: { 'content-type': 'application/json', accept: 'text/event-stream' },
       body: JSON.stringify(projectMockPlanRequest(options)),
     })

@@ -14,7 +14,7 @@ export async function discoverMockPlanModels(baseURL: string, signal?: AbortSign
   const base = new URL(baseURL)
   if (base.protocol !== 'http:' || base.hostname !== '127.0.0.1' || base.username || base.password
     || base.pathname !== '/' || base.search || base.hash) throw new Error('mock server must be an HTTP IPv4 loopback origin')
-  const response = await fetch(new URL('/v1/models', base), { signal, redirect: 'error' })
+  const response = await fetch(new URL('/v1/models', base), { ...(signal === undefined ? {} : { signal }), redirect: 'error' })
   if (!response.ok) throw new Error(`mock catalog returned HTTP ${response.status}`)
   const text = await response.text()
   if (text.length > 1_000_000) throw new Error('mock catalog exceeds size limit')
