@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest'
 import { Context } from '@deepseek-ai/cordis'
 import LlmRuntime from '@deepseek-ai/dsh-llm'
 import { MockPlanHttpAdapter } from '../src/siwc-mock-http.ts'
+import * as MockPlanPlugin from '../src/siwc-mock-plugin.ts'
 import { assemble } from './assemble.ts'
 
 describe('loopback mock plan adapter', () => {
@@ -30,16 +31,14 @@ describe('loopback mock plan adapter', () => {
     try {
       const address = server.address()
       if (address === null || typeof address === 'string') throw new Error('missing address')
-      const adapter = new MockPlanHttpAdapter(`http://127.0.0.1:${address.port}`)
       const ctx = new Context()
       await ctx.plugin(LlmRuntime)
-      const release = ctx.llm.registerAdapter(['siwc-mock'], adapter)
+      await ctx.plugin(MockPlanPlugin, { baseURL: `http://127.0.0.1:${address.port}` })
       expect(await ctx.llm.listModels('siwc-mock')).toEqual([{ provider: 'siwc-mock', id: 'mock-model', name: 'Mock model' }])
       const result = await assemble(ctx, { provider: 'siwc-mock', model: 'mock-model', messages: [] })
       expect(result.message.content).toEqual([{ type: 'text', text: 'hello' }])
       expect(result.finish).toEqual({ kind: 'stop' })
       expect(JSON.parse(requestBody)).toMatchObject({ model: 'mock-model', store: false, stream: true })
-      release()
     } finally {
       await new Promise<void>((resolve, reject) => server.close(error => error ? reject(error) : resolve()))
     }
